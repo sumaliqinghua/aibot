@@ -33,13 +33,16 @@ import { IMenuItem } from "siyuan/types";
 
 import HelloExample from "@/hello.svelte";
 import SettingExample from "@/setting-example.svelte";
+import AiChatDock from "@/ai/chat-dock.svelte";
 
 import { SettingUtils } from "./libs/setting-utils";
 import { svelteDialog } from "./libs/dialog";
+import { AI_SETTING_KEYS, DEFAULTS } from "./ai/constants";
 
 const STORAGE_NAME = "menu-config";
 const TAB_TYPE = "custom_tab";
 const DOCK_TYPE = "dock_tab";
+const AI_DOCK_TYPE = "ai_chat_dock";
 
 export default class PluginSample extends Plugin {
 
@@ -47,6 +50,7 @@ export default class PluginSample extends Plugin {
     private isMobile: boolean;
     private blockIconEventBindThis = this.blockIconEvent.bind(this);
     private settingUtils: SettingUtils;
+    private aiDockApp: any;
 
 
     updateProtyleToolbar(toolbar: Array<string | IMenuItem>) {
@@ -170,6 +174,91 @@ export default class PluginSample extends Plugin {
 
         this.settingUtils = new SettingUtils({
             plugin: this, name: STORAGE_NAME
+        });
+
+        this.settingUtils.addItem({
+            key: AI_SETTING_KEYS.baseUrl,
+            value: DEFAULTS.baseUrl,
+            type: "textinput",
+            title: this.i18n.aiBaseUrlTitle ?? "Base URL",
+            description: this.i18n.aiBaseUrlDesc ?? "OpenAI-compatible base URL, e.g. https://api.openai.com",
+            action: {
+                callback: () => {
+                    this.settingUtils.takeAndSave(AI_SETTING_KEYS.baseUrl);
+                }
+            }
+        });
+        this.settingUtils.addItem({
+            key: AI_SETTING_KEYS.apiKey,
+            value: "",
+            type: "custom",
+            title: this.i18n.aiApiKeyTitle ?? "API Key",
+            description: this.i18n.aiApiKeyDesc ?? "Stored locally in plugin config file",
+            createElement: (currentVal: any) => {
+                const input = document.createElement("input");
+                input.className = "b3-text-field fn__flex-center fn__size200";
+                input.type = "password";
+                input.placeholder = "sk-...";
+                input.value = currentVal ?? "";
+                input.onchange = () => {
+                    this.settingUtils.takeAndSave(AI_SETTING_KEYS.apiKey);
+                };
+                return input;
+            },
+            getEleVal: (ele: HTMLElement) => (ele as HTMLInputElement).value,
+            setEleVal: (ele: HTMLElement, val: any) => {
+                (ele as HTMLInputElement).value = val ?? "";
+            }
+        });
+        this.settingUtils.addItem({
+            key: AI_SETTING_KEYS.model,
+            value: DEFAULTS.model,
+            type: "textinput",
+            title: this.i18n.aiModelTitle ?? "Model",
+            description: this.i18n.aiModelDesc ?? "Chat completions model name",
+            action: {
+                callback: () => {
+                    this.settingUtils.takeAndSave(AI_SETTING_KEYS.model);
+                }
+            }
+        });
+        this.settingUtils.addItem({
+            key: AI_SETTING_KEYS.systemPrompt,
+            value: DEFAULTS.systemPrompt,
+            type: "textarea",
+            title: this.i18n.aiSystemPromptTitle ?? "System Prompt",
+            description: this.i18n.aiSystemPromptDesc ?? "Applied to every request",
+            action: {
+                callback: () => {
+                    this.settingUtils.takeAndSave(AI_SETTING_KEYS.systemPrompt);
+                }
+            }
+        });
+        this.settingUtils.addItem({
+            key: AI_SETTING_KEYS.temperature,
+            value: DEFAULTS.temperature,
+            type: "number",
+            title: this.i18n.aiTemperatureTitle ?? "Temperature",
+            description: this.i18n.aiTemperatureDesc ?? "0.0 ~ 2.0",
+            action: {
+                callback: () => {
+                    this.settingUtils.takeAndSave(AI_SETTING_KEYS.temperature);
+                }
+            }
+        });
+        this.settingUtils.addItem({
+            key: AI_SETTING_KEYS.includeDocByDefault,
+            value: DEFAULTS.includeDocByDefault,
+            type: "checkbox",
+            title: this.i18n.aiIncludeDocDefaultTitle ?? "Include doc context by default",
+            description: this.i18n.aiIncludeDocDefaultDesc ?? "When enabled, sends current document as context",
+            action: {
+                callback: () => {
+                    const value = !(this.settingUtils.get(AI_SETTING_KEYS.includeDocByDefault) as boolean);
+                    this.settingUtils.set(AI_SETTING_KEYS.includeDocByDefault, value);
+                    this.settingUtils.save();
+                }
+            }
         });
         this.settingUtils.addItem({
             key: "Input",
@@ -295,6 +384,31 @@ export default class PluginSample extends Plugin {
             type: "hint",
             title: this.i18n.hintTitle,
             description: this.i18n.hintDesc,
+        });
+
+        this.addDock({
+            config: {
+                position: "RightBottom",
+                size: { width: 360, height: 0 },
+                icon: "iconSparkles",
+                title: this.i18n.aiDockTitle ?? "AI Chat",
+                hotkey: "⌥⌘A",
+            },
+            data: {},
+            type: AI_DOCK_TYPE,
+            init: (dock) => {
+                this.aiDockApp = new AiChatDock({
+                    target: dock.element,
+                    props: {
+                        settingUtils: this.settingUtils,
+                        i18n: this.i18n,
+                    }
+                });
+            },
+            destroy: () => {
+                this.aiDockApp?.$destroy?.();
+                this.aiDockApp = null;
+            }
         });
 
         try {
