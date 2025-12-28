@@ -102,6 +102,28 @@
         abortController?.abort();
     }
 
+    async function copyMessage(content: string) {
+        const text = content ?? "";
+        try {
+            if (navigator?.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textarea);
+            }
+            showMessage(i18n?.aiCopied ?? "Copied");
+        } catch (e) {
+            console.warn("Failed to copy message", e);
+            showMessage(i18n?.aiCopyFailed ?? "Copy failed");
+        }
+    }
+
     function addSelectionContext() {
         const selected = getSelectionText();
         if (!selected) {
@@ -164,7 +186,14 @@
     <div class="ai-chat__messages">
         {#each messages as msg (msg.id)}
             <div class="ai-chat__msg ai-chat__msg--{msg.role}">
-                <div class="ai-chat__role">{msg.role}</div>
+                <div class="ai-chat__msg-header">
+                    <div class="ai-chat__role">{msg.role}</div>
+                    {#if msg.role === "assistant"}
+                        <button class="b3-button b3-button--text ai-chat__copy" on:click={() => copyMessage(msg.content)}>
+                            {i18n?.aiCopy ?? "Copy"}
+                        </button>
+                    {/if}
+                </div>
                 <div class="ai-chat__content b3-typography">{msg.content}</div>
             </div>
         {/each}
@@ -263,6 +292,9 @@
         border-radius: 10px;
         padding: 10px;
         background: var(--b3-theme-background);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
     }
     .ai-chat__msg--user {
         border-color: color-mix(in srgb, var(--b3-theme-primary) 40%, var(--b3-border-color));
@@ -270,16 +302,26 @@
     .ai-chat__msg--assistant {
         border-color: color-mix(in srgb, var(--b3-theme-on-background) 20%, var(--b3-border-color));
     }
+    .ai-chat__msg-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
     .ai-chat__role {
         font-size: 12px;
         opacity: 0.75;
-        margin-bottom: 6px;
         text-transform: uppercase;
         letter-spacing: 0.04em;
+    }
+    .ai-chat__copy {
+        padding: 2px 6px;
+        min-height: auto;
     }
     .ai-chat__content {
         white-space: pre-wrap;
         word-break: break-word;
+        user-select: text;
     }
     .ai-chat__error {
         margin-top: 4px;
