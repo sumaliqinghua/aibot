@@ -1,8 +1,8 @@
 {
-  "name": "plugin-sample-vite-svelte",
-  "author": "frostime",
-  "url": "https://github.com/siyuan-note/plugin-sample-vite-svelte",
-  "version": "0.4.1",
+  "name": "aibot",
+  "author": "popgo",
+  "url": "",
+  "version": "0.1.0",
   "minAppVersion": "3.2.1",
   "disabledInPublish": true,
   "backends": [
@@ -22,12 +22,12 @@
     "desktop-window"
   ],
   "displayName": {
-    "default": "Plugin sample with vite and svelte",
-    "zh_CN": "插件样例 vite + svelte 版"
+    "default": "AI Bot",
+    "zh_CN": "AI Bot"
   },
   "description": {
-    "default": "SiYuan plugin sample with vite and svelte",
-    "zh_CN": "使用 vite 和 svelte 开发的思源插件样例"
+    "default": "Sidebar AI chat for SiYuan",
+    "zh_CN": "右侧栏 AI 对话窗口"
   },
   "readme": {
     "default": "README.md",

@@ -25,8 +25,9 @@ export async function createChatCompletion(args: {
     request: ChatCompletionRequest;
     signal?: AbortSignal;
 }): Promise<{ content: string; raw: ChatCompletionResponse }> {
-    const baseUrl = args.baseUrl.replace(/\/+$/, "");
-    const url = `${baseUrl}/v1/chat/completions`;
+    // Normalize: allow user to paste with or without /v1
+    const normalizedBase = args.baseUrl.replace(/\/+$/, "").replace(/\/v1$/, "");
+    const url = `${normalizedBase}/v1/chat/completions`;
 
     const response = await fetch(url, {
         method: "POST",

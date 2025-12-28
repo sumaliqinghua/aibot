@@ -129,7 +129,7 @@
     }
 </script>
 
-<div class="ai-chat fn__flex fn__flex-column">
+<div class="ai-chat">
     <div class="ai-chat__toolbar fn__flex fn__flex-between">
         <div class="fn__flex fn__flex-center">
             <label class="fn__flex fn__flex-center ai-chat__toggle">
@@ -161,7 +161,7 @@
         </div>
     {/if}
 
-    <div class="ai-chat__messages fn__flex-1">
+    <div class="ai-chat__messages">
         {#each messages as msg (msg.id)}
             <div class="ai-chat__msg ai-chat__msg--{msg.role}">
                 <div class="ai-chat__role">{msg.role}</div>
@@ -179,7 +179,7 @@
         {/if}
     </div>
 
-    <div class="ai-chat__composer fn__flex fn__flex-column">
+    <div class="ai-chat__composer">
         <textarea
             class="b3-text-field fn__block ai-chat__input"
             rows="3"
@@ -206,13 +206,17 @@
 
 <style lang="scss">
     .ai-chat {
+        display: flex;
+        flex-direction: column;
         height: 100%;
         min-height: 0;
+        overflow: hidden;
     }
     .ai-chat__toolbar {
         gap: 8px;
         padding: 8px;
         border-bottom: 1px solid var(--b3-border-color);
+        flex: 0 0 auto;
     }
     .ai-chat__toggle {
         gap: 6px;
@@ -229,6 +233,7 @@
         padding: 8px;
         border: 1px dashed var(--b3-border-color);
         border-radius: 8px;
+        flex: 0 0 auto;
     }
     .ai-chat__context-title {
         margin-bottom: 6px;
@@ -251,6 +256,7 @@
         min-height: 0;
         display: grid;
         gap: 10px;
+        flex: 1 1 0;
     }
     .ai-chat__msg {
         border: 1px solid var(--b3-border-color);
@@ -279,12 +285,19 @@
         margin-top: 4px;
     }
     .ai-chat__composer {
+        display: flex;
+        flex-direction: column;
         padding: 8px;
         border-top: 1px solid var(--b3-border-color);
         gap: 6px;
+        background: var(--b3-theme-background);
+        flex: 0 0 auto !important;
     }
     .ai-chat__input {
-        resize: none;
+        height: 96px !important;
+        max-height: 140px !important;
+        min-height: 64px;
+        resize: vertical;
     }
     .ai-chat__composer-actions {
         gap: 8px;
